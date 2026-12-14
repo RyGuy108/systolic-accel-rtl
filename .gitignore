@@ -1,0 +1,11 @@
+/sim_build/
+__pycache__/
+*.pyc
+.pytest_cache/
+results.xml
+*.vcd
+*.fst
+/out/
+/formal/*/
+!/formal/*.sby
+.DS_Store

@@ -52,3 +52,7 @@ ENGINE_SOURCES = ["mac.sv", "systolic_array.sv", "matmul_engine.sv"]
 
 def test_matmul_engine():
     run("matmul_engine", ENGINE_SOURCES, "test_matmul")
+
+
+def test_matmul_random():
+    run("matmul_engine", ENGINE_SOURCES, "test_random")

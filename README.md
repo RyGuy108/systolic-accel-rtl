@@ -1,3 +1,33 @@
-# Systolic Accelerator RTL
+# systolic-accel-rtl
 
-The accelerator from systolic-accel-sim in SystemVerilog.
+The 8x8 int8 weight-stationary systolic array from
+[systolic-accel-sim](https://github.com/RyGuy108/systolic-accel-sim), in
+SystemVerilog, verified with Verilator and cocotb against Python models and against the
+C++ simulator's results and cycle counts.
+
+| Part | File | Notes |
+| --- | --- | --- |
+| MAC cell | `rtl/mac.sv` | [docs/MAC.md](docs/MAC.md) |
+| 8x8 array | `rtl/systolic_array.sv` | [docs/ARRAY.md](docs/ARRAY.md) |
+| Matmul engine and FSM | `rtl/matmul_engine.sv` | [docs/ARRAY.md](docs/ARRAY.md) |
+
+## Run the tests
+
+Needs Verilator 5 and Python 3.10+ (CI uses Ubuntu 24.04's Verilator 5.020).
+
+```
+pip install -r requirements.txt
+python -m pytest -v tests
+```
+
+`SEED=123 python -m pytest tests` changes the random seed. Builds go to `sim_build/`.
+
+## Layout
+
+```
+rtl/        SystemVerilog
+tb/         cocotb testbenches and Python reference models
+tests/      pytest entry points and golden data from the C++ simulator
+scripts/    make_golden.py (runs accelsim to refresh tests/golden)
+docs/       design notes per phase
+```

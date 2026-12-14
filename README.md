@@ -12,6 +12,7 @@ C++ simulator's results and cycle counts.
 | Matmul engine and FSM | `rtl/matmul_engine.sv` | [docs/ARRAY.md](docs/ARRAY.md) |
 | Protocol assertions | `rtl/matmul_engine_sva.sv` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 | Random test, scoreboard, coverage | `tb/test_random.py` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
+| Async FIFO (DMA to array) | `rtl/async_fifo.sv` | [docs/FIFO.md](docs/FIFO.md) |
 
 ## Run the tests
 
@@ -25,12 +26,24 @@ python -m pytest -v tests
 `SEED=123 python -m pytest tests` changes the random seed. Builds go to `sim_build/`; the
 functional coverage report goes to `out/coverage_matmul.txt`.
 
+## Formal proof of the FIFO
+
+Needs Yosys with `yosys-smtbmc` (Ubuntu's `yosys` package) and the yices solver
+(`pip install yices-solver`):
+
+```
+scripts/prove_fifo.sh
+```
+
+With SymbiYosys installed, `sby -f formal/async_fifo.sby` runs the same checks.
+
 ## Layout
 
 ```
 rtl/        SystemVerilog
 tb/         cocotb testbenches and Python reference models
 tests/      pytest entry points and golden data from the C++ simulator
-scripts/    make_golden.py (runs accelsim to refresh tests/golden)
+scripts/    make_golden.py (runs accelsim to refresh tests/golden), prove_fifo.sh
+formal/     SymbiYosys file for the FIFO proof
 docs/       design notes per phase
 ```

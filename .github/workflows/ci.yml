@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y verilator
       - name: Verilator lint
-        run: verilator --lint-only -Wall --assert rtl/*.sv --top-module matmul_engine
+        run: |
+          verilator --lint-only -Wall --assert rtl/mac.sv rtl/systolic_array.sv rtl/matmul_engine.sv rtl/matmul_engine_sva.sv --top-module matmul_engine
+          verilator --lint-only -Wall rtl/async_fifo.sv
 
   test:
     runs-on: ubuntu-24.04
@@ -34,3 +36,15 @@ jobs:
           name: coverage
           path: out/
           if-no-files-found: ignore
+
+  formal:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y yosys
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yices-solver
+      - name: Prove the async FIFO
+        run: scripts/prove_fifo.sh

@@ -74,3 +74,7 @@ def test_assertions_fire():
     """The SVA checker is really running: an illegal start stops the simulation."""
     log = run("matmul_engine", ENGINE_SOURCES, "test_sva_negative", expect_fail=True)
     assert "a_start_only_when_ready" in log, log[-2000:]
+
+
+def test_async_fifo_two_clocks():
+    run("async_fifo", ["async_fifo.sv"], "test_async_fifo")

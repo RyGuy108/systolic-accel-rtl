@@ -1,0 +1,32 @@
+# SymbiYosys version of scripts/prove_fifo.sh, for anyone with sby installed
+# (for example from oss-cad-suite):   sby -f formal/async_fifo.sby
+# Tasks: bmc and prove (k-induction) at depth 4 and 8, plus cover.
+
+[tasks]
+bmc4  bmc  d4
+prove4 prove d4
+cover4 cover d4
+bmc8  bmc  d8
+prove8 prove d8
+
+[options]
+bmc: mode bmc
+prove: mode prove
+cover: mode cover
+d4: depth 34
+d8: depth 58
+prove: depth 12
+multiclock on
+
+[engines]
+smtbmc yices
+
+[script]
+read_verilog -formal -sv async_fifo.sv
+d4: chparam -set DATA_W 4 -set ADDR_W 2 async_fifo
+d8: chparam -set DATA_W 4 -set ADDR_W 3 async_fifo
+prep -top async_fifo
+memory_map
+
+[files]
+../rtl/async_fifo.sv

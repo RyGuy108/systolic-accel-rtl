@@ -15,6 +15,7 @@ jobs:
         run: |
           verilator --lint-only -Wall --assert rtl/mac.sv rtl/systolic_array.sv rtl/matmul_engine.sv rtl/matmul_engine_sva.sv --top-module matmul_engine
           verilator --lint-only -Wall rtl/async_fifo.sv
+          verilator --lint-only -Wall rtl/mac.sv rtl/systolic_array.sv rtl/matmul_engine.sv syn/synth_top.sv --top-module synth_top
 
   test:
     runs-on: ubuntu-24.04
@@ -48,3 +49,11 @@ jobs:
       - run: pip install yices-solver
       - name: Prove the async FIFO
         run: scripts/prove_fifo.sh
+
+  synth:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y yosys nextpnr-ice40 fpga-icestorm
+      - name: Place and route the MAC cell on iCE40
+        run: scripts/synth.sh quick

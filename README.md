@@ -13,6 +13,8 @@ C++ simulator's results and cycle counts.
 | Protocol assertions | `rtl/matmul_engine_sva.sv` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 | Random test, scoreboard, coverage | `tb/test_random.py` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 | Async FIFO (DMA to array) | `rtl/async_fifo.sv` | [docs/FIFO.md](docs/FIFO.md) |
+| FPGA synthesis and timing | `scripts/synth.sh` | [docs/SYNTHESIS.md](docs/SYNTHESIS.md) |
+| UVM test of the MAC cell | `uvm/mac_uvm_tb.sv` | [uvm/README.md](uvm/README.md) |
 
 ## Run the tests
 
@@ -37,13 +39,26 @@ scripts/prove_fifo.sh
 
 With SymbiYosys installed, `sby -f formal/async_fifo.sby` runs the same checks.
 
+## Synthesis
+
+Needs Yosys and nextpnr-ice40 (Ubuntu packages `yosys nextpnr-ice40 fpga-icestorm`):
+
+```
+scripts/synth.sh
+```
+
+Reports go to `out/synth/`. Results and what limits the clock are in
+[docs/SYNTHESIS.md](docs/SYNTHESIS.md).
+
 ## Layout
 
 ```
 rtl/        SystemVerilog
 tb/         cocotb testbenches and Python reference models
 tests/      pytest entry points and golden data from the C++ simulator
-scripts/    make_golden.py (runs accelsim to refresh tests/golden), prove_fifo.sh
+scripts/    make_golden.py (runs accelsim to refresh tests/golden), prove_fifo.sh, synth.sh
 formal/     SymbiYosys file for the FIFO proof
+syn/        pin wrappers for place-and-route
+uvm/        UVM testbench for EDA Playground
 docs/       design notes per phase
 ```

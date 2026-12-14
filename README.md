@@ -10,6 +10,8 @@ C++ simulator's results and cycle counts.
 | MAC cell | `rtl/mac.sv` | [docs/MAC.md](docs/MAC.md) |
 | 8x8 array | `rtl/systolic_array.sv` | [docs/ARRAY.md](docs/ARRAY.md) |
 | Matmul engine and FSM | `rtl/matmul_engine.sv` | [docs/ARRAY.md](docs/ARRAY.md) |
+| Protocol assertions | `rtl/matmul_engine_sva.sv` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
+| Random test, scoreboard, coverage | `tb/test_random.py` | [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 
 ## Run the tests
 
@@ -20,7 +22,8 @@ pip install -r requirements.txt
 python -m pytest -v tests
 ```
 
-`SEED=123 python -m pytest tests` changes the random seed. Builds go to `sim_build/`.
+`SEED=123 python -m pytest tests` changes the random seed. Builds go to `sim_build/`; the
+functional coverage report goes to `out/coverage_matmul.txt`.
 
 ## Layout
 

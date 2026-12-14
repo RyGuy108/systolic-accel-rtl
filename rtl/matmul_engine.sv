@@ -63,9 +63,12 @@ module matmul_engine #(
   end
 
   wire advance = !stall;
-  assign ready = state == IDLE;
-  assign busy  = state == LOAD || state == STREAM;
-  assign done  = state == DONE;
+  // Outputs are quiet while reset is held. Reset is synchronous, so during the reset
+  // cycle the state register still holds the interrupted matmul; without the rst_n
+  // term a row of C from the cancelled matmul could leave (found by the random test).
+  assign ready = rst_n && state == IDLE;
+  assign busy  = rst_n && (state == LOAD || state == STREAM);
+  assign done  = rst_n && state == DONE;
 
   // ---- control FSM -------------------------------------------------------
   always_ff @(posedge clk) begin
@@ -190,20 +193,18 @@ module matmul_engine #(
     end
   end
 
-  assign c_valid = state == STREAM && advance && step >= TW'(SKEW);
+  assign c_valid = busy && state == STREAM && advance && step >= TW'(SKEW);
   assign c_index = MW'(step - TW'(SKEW));
 
-  // ---- protocol checks ----------------------------------------------------
+  // ---- argument checks (handshakes are in matmul_engine_sva.sv) -------------
 `ifndef SYNTHESIS
   always @(posedge clk) begin
     if (rst_n) begin
-      assert (!(start && !ready)) else $error("start while the engine is busy");
       if (state == IDLE && start) begin
         assert (m >= 1 && int'(m) <= MAX_M) else $error("m out of range");
         assert (k >= 1 && int'(k) <= DIM) else $error("k out of range");
         assert (n >= 1 && int'(n) <= DIM) else $error("n out of range");
       end
-      assert (!(c_valid && int'(c_index) >= int'(m_q))) else $error("row index past m");
     end
   end
 `endif

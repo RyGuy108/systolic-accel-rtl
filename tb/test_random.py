@@ -16,7 +16,7 @@ from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge
+from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge, Timer
 
 from coverage import Coverage
 from models import DIM, matmul_busy_cycles, matmul_reference, pack, unpack
@@ -57,8 +57,11 @@ def random_txn(rng: random.Random) -> Txn:
                    (0.20, lambda: rng.randint(65, MAX_M - 1)), (0.05, MAX_M)])
     dim = [(0.2, 1), (0.5, lambda: rng.randint(2, DIM - 1)), (0.3, DIM)]
     k, n = pick(rng, dim), pick(rng, dim)
-    data = pick(rng, [(0.45, "random"), (0.1, "zeros"), (0.15, "extremes"),
-                      (0.15, "sparse"), (0.1, "small"), (0.05, "max_product")])
+    if m == MAX_M and rng.random() < 0.5:
+        k = n = DIM  # coverage closure: the largest matmul the engine accepts
+    data = pick(rng, [(0.40, "random"), (0.1, "zeros"), (0.15, "extremes"),
+                      (0.15, "sparse"), (0.1, "small"), (0.05, "max_product"),
+                      (0.05, "min_product")])
 
     def value():
         if data == "random":
@@ -71,14 +74,14 @@ def random_txn(rng: random.Random) -> Txn:
             return 0 if rng.random() < 0.8 else rng.randint(-128, 127)
         if data == "small":
             return rng.randint(-3, 3)
-        return -128  # max_product: every product is -128 x -128
+        return -128  # max_product: -128 x -128; min_product: -128 x 127 (W set below)
 
     a = [[value() for _ in range(k)] for _ in range(m)]
     # Noise outside the k x n corner of the weight tile must be ignored.
     w = [[rng.randint(-128, 127) for _ in range(DIM)] for _ in range(DIM)]
     for i in range(k):
         for j in range(n):
-            w[i][j] = value()
+            w[i][j] = 127 if data == "min_product" else value()
     stall_mode = pick(rng, [(0.4, "none"), (0.3, "light"), (0.2, "heavy"), (0.1, "bursts")])
     gap = pick(rng, [(0.5, 0), (0.5, lambda: rng.randint(1, 5))])
     reset_at = None
@@ -226,11 +229,13 @@ async def constrained_random(dut):
     rng = random.Random(cocotb.RANDOM_SEED)
     cov = coverage_plan()
     sb = Scoreboard(dut._log)
-    cocotb.start_soon(Clock(dut.clk, 10, units="ns").start())
     for name in ("a_we", "a_waddr", "a_wdata", "w_we", "w_waddr", "w_wdata",
                  "start", "m", "k", "n", "stall"):
         getattr(dut, name).value = 0
     dut.rst_n.value = 0
+    # Reset settles before the first clock edge of this test.
+    await Timer(1, units="ns")
+    cocotb.start_soon(Clock(dut.clk, 10, units="ns").start())
     await RisingEdge(dut.clk)
     await FallingEdge(dut.clk)
     dut.rst_n.value = 1

@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y verilator
       - name: Verilator lint
-        run: verilator --lint-only -Wall rtl/*.sv --top-module matmul_engine
+        run: verilator --lint-only -Wall --assert rtl/*.sv --top-module matmul_engine
 
   test:
     runs-on: ubuntu-24.04
@@ -25,3 +25,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: cocotb tests
         run: python -m pytest -v tests
+      - name: Coverage report
+        if: always()
+        run: cat out/coverage_matmul.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: out/
+          if-no-files-found: ignore

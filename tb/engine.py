@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge
+from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge, Timer
 
 from models import DIM, pack, unpack
 
@@ -28,11 +28,13 @@ class Engine:
 
     async def start_clock_and_reset(self):
         dut = self.dut
-        cocotb.start_soon(Clock(dut.clk, 10, units="ns").start())
         for name in ("a_we", "a_waddr", "a_wdata", "w_we", "w_waddr", "w_wdata",
                      "start", "m", "k", "n", "stall"):
             getattr(dut, name).value = 0
         dut.rst_n.value = 0
+        # Reset settles before the first clock edge of this test.
+        await Timer(1, units="ns")
+        cocotb.start_soon(Clock(dut.clk, 10, units="ns").start())
         await RisingEdge(dut.clk)
         await RisingEdge(dut.clk)
         await FallingEdge(dut.clk)
